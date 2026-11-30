@@ -1,0 +1,190 @@
+use university_db ;
+
+-- PERFORMING CRUD OPERATIONS 
+
+-- below is a create operation 
+INSERT INTO students Values 
+(8,'Siddharth','Male','Thane',2,2024);
+
+-- below is a read operation 
+select * from students ;
+
+-- reading the data 
+select * from students where student_name = 'Siddharth';
+
+
+
+-- updating the data  
+Update students set city = "Mulund" where student_id = 8;
+
+-- deleteing the data 
+delete from students 
+where student_id = 5;
+
+
+-- updating a record 
+update students set admission_year = 2021 where student_id = 1; 
+
+select * from students ;
+
+select * from students where admission_year = 2021 ;
+
+-- getting all the students from Mumbai region 
+select * from students where city = 'Mumbai';
+
+-- selecting a record where we dont remember the exact name 
+select * from students where student_name like 'Pr%'; 
+
+-- searching for records that start with K 
+select * from students where student_name like 'K%' ;
+
+
+-- retrieving only the girls name from the records 
+select student_name from students where gender = 'Female';
+
+-- counting all the female students in the list 
+select count(*) from students where gender = 'Female';
+
+-- finding data of girls from mumbai
+select * from students where gender = 'Female' and city ='Mumbai';
+
+-- Ordering the data in aplhabetcial order
+select * from students order by student_name ; 
+
+-- Ordering the data in  reverse aplhabetcial order
+select * from students order by student_name Desc ; 
+
+-- printing the enrollment table 
+select * from Enrollment; 
+
+-- printing the marks in order 
+select * from Enrollment order by marks desc ; 
+
+-- printing the highest marks from the table 
+select MAX(marks) from enrollment;
+
+-- printing the lowest marks from the table 
+select MIN(marks) from enrollment;
+
+-- printing the average marks 
+select AVG(MARKS) FROM Enrollment;
+
+-- printing the total marks 
+select sum(marks) from Enrollment;
+
+-- finding total students from every department
+select dept_id , count(*) as Total_students from students
+Group by dept_id;
+
+-- Grouping all the enrolled students by their course id 
+select course_id, count(*) as Total_students 
+from enrollment 
+group by course_id; 
+
+-- getting average marks of each course_id 
+select course_id,avg(marks) from Enrollment
+group by course_id;  
+ 
+-- number of students per city 
+select city, count(*) as Total_Students from students 
+group by city;
+
+-- finding what all departments have more than two students 
+select dept_id , count(*) from students  group by dept_id having count(*)>2 ;
+
+-- Finding number of students who socred greater than 80 in each course 
+select course_id, count(*) from enrollment where marks > 80 group by course_id  having count(*) >0;
+
+-- finding who has average marks greater than 80 in each course 
+select course_id , avg(marks) from enrollment group by course_id having avg(marks)>80;
+
+-- finding number of students who have an average of 80 score of their ciyrse
+select course_id , count(*) , avg(marks) from enrollment group by course_id having avg(marks)>80;
+
+-- if a parent key is used as a reference or as a foreign key in another table. you cannot directly delete records from the parent table
+-- this is to ensure the data integrity is maintained 
+-- it will alwyas throw a Reference Error
+-- Solution --> just delete from the child table and then delete from the parent table 
+
+delete from enrollment where student_id = 5 ; 
+delete from students where student_id = 5  ;
+select * from students;
+select * from enrollment;
+
+-- Nested Queries 
+select * from enrollment 
+where marks = ( select max(marks) from enrollment);
+
+-- getting the data of other students from where the 
+select * from students WHERE dept_id = (select dept_id from
+ students where  student_name = 'Amit Pawar');
+ 
+ -- finding more people from the city where amit belongs to 
+ select * from students WHERE city = (select city from
+ students where  student_name = 'Amit Pawar');
+ 
+ -- Joins 
+ 
+-- INNER JOIN 
+select s.student_name, d.dept_name 
+from students s inner join department d 
+on s.dept_id = d.dept_id;
+
+-- LEFT JOIN
+select s.student_name, d.dept_name 
+from students s left join department d 
+on s.dept_id = d.dept_id;
+
+-- RIGHT JOIN
+select s.student_name, d.dept_name 
+from students s right join department d 
+on s.dept_id = d.dept_id;  
+
+-- fetching data from multiple tables mu interconnecting them 
+select s.student_name, c.course_name, e.marks
+from students s join enrollment e on s.student_id = e.student_id
+join courses c 
+on c.course_id = e.course_id;
+
+-- OUTER JOIN 
+select s.student_name, d.dept_name 
+from students s join department d 
+on s.dept_id = d.dept_id;
+
+-- Stored Procedures 
+USE university_db;
+
+DELIMITER //
+
+CREATE PROCEDURE GetStudents()
+BEGIN
+    SELECT * FROM students;
+END //
+
+DELIMITER ;
+
+call GetStudents();
+
+-- another method of creating a stored procedure 
+DELIMITER // 
+CREATE PROCEDURE `university_db`.`getallstudents`()
+BEGIN 
+SELECT * FROM students ; 
+END
+
+// DELIMITER ;
+ call getallstudents();
+ 
+ -- passing parameters to a stored procedure 
+ DELIMITER // 
+ CREATE PROCEDURE GetStudentsByDept(IN xyz INT)
+ 
+BEGIN
+select * from students 
+where dept_id = xyz;
+END
+ // DELIMITER 
+ 
+ call GetStudentsByDept(2);
+ 
+ 
